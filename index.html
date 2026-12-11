@@ -2,11 +2,11 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>名字ガチャ</title>
-<meta name="claude:search" content="名字ガチャは、自分の名字を入力して何連目で自分の名字カードが出るかを競うソーシャルゲーム風のガチャです。名字は人数が少ないほどレアで、NからLR、収録外は幻レアになり、300連で天井確定。赤いガチャマシンと派手な確定演出、NEW表示つきの結果、Xにシェアできる結果画像があります。苗字ガチャ、珍しい名字、レア名字診断。">
+<meta name="claude:search" content="名字ガチャは、自分の名字を入力して何連目で自分の名字カードが出るかを競うソーシャルゲーム風のガチャです。名字は人数が少ないほどレアで、NからLR、収録外は幻レアになります。天井はなく、ジュエルをためると100連ボタンを開放できます。赤いガチャマシンと派手な確定演出、NEW表示つきの結果、Xにシェアできる結果画像があります。苗字ガチャ、珍しい名字、レア名字診断。">
 <meta name="description" content="自分の名字を入力して、何連目で自分の名字カードが出るかを競うガチャ。全国24,507の名字をN〜LR・幻のレア度で収録。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="名字ガチャ｜あなたの名字、何連で出る？">
-<meta property="og:description" content="自分の名字が出るまでガチャをまわそう。珍しい名字ほどレア。300連で天井確定。">
+<meta property="og:description" content="自分の名字が出るまでガチャをまわそう。珍しい名字ほどレア。天井なし、100連はジュエルで開放。">
 <meta property="og:url" content="https://legendmanbou.github.io/myoji-gacha/">
 <meta property="og:image" content="https://legendmanbou.github.io/myoji-gacha/ogp.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -41,6 +41,9 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 .pull:active{transform:translateY(3px);box-shadow:0 2px 0 #b38f00}
 .pull small{font-family:"Zen Kaku Gothic New";font-size:12px;font-weight:700;display:block}
 button:disabled{opacity:.45;cursor:default}
+.p100{grid-column:1/-1;background:#7fe3ff;box-shadow:0 5px 0 #2a9bbf}
+.p100:active{box-shadow:0 2px 0 #2a9bbf}
+.jw{display:flex;align-items:center;gap:6px;margin-top:10px;font-weight:700}.jw svg{width:22px;height:22px}.jw b{font-family:"Dela Gothic One";font-weight:400;font-size:22px}
 .ghost{background:transparent;color:inherit;border:2px solid currentColor;min-height:44px}
 .meter{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px}
 .meter .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -48,7 +51,7 @@ button:disabled{opacity:.45;cursor:default}
 .who{display:block;font-size:26px;line-height:1.2;overflow-wrap:anywhere;margin-top:2px}
 .meter .big{font-family:"Dela Gothic One";font-size:34px;line-height:1}
 .bar{height:12px;background:rgba(255,255,255,.2);border-radius:6px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;background:var(--yel);width:0;transition:width .4s}
+.bar i{display:block;height:100%;background:#7fe3ff;width:0;transition:width .4s}
 .meter .sub{font-size:14px;margin-top:6px}
 .cfm{background:#fff;color:#1d0a0e;border-radius:10px;padding:10px;margin-top:10px;display:grid;gap:8px;font-size:14px;font-weight:700}
 .cfm[hidden]{display:none}.cfm div{display:flex;gap:8px}.cfm button{min-height:44px;flex:1}
@@ -177,12 +180,14 @@ section.info{padding:28px 16px 40px}
     <b id="who" class="dela who"></b>
     <div class="cfm" id="cfm" hidden><span>回数が0に戻ります（図鑑は残ります）。名字を変えますか？</span><div><button id="cyes" type="button">変える</button><button id="cno" type="button">やめる</button></div></div>
     <div class="row" style="margin-top:8px;justify-content:flex-start;align-items:baseline"><span class="big" id="cnt">0</span><span id="st">連目</span></div>
+    <div class="jw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z" fill="#7fe3ff" stroke="#1d0a0e" stroke-width="1.5"/><path d="M2 9h20M9 3l3 18 3-18" stroke="#1d0a0e" stroke-width="1" fill="none"/></svg><b id="jw">0</b><span>ジュエル</span></div>
     <div class="bar"><i id="bar"></i></div>
-    <div class="sub" id="sub">天井（300連）まで あと300連</div>
+    <div class="sub" id="sub"></div>
    </div>
    <div class="btns" style="margin-top:14px">
     <button class="pull" id="p1" type="button">単発<small>1回まわす</small></button>
     <button class="pull" id="p10" type="button">10連<small>10回まわす</small></button>
+    <button class="pull p100" id="p100" type="button">100連<small id="p100s">ジュエル9,999で開放</small></button>
    </div>
   </div>
  </div>
@@ -198,7 +203,7 @@ section.info{padding:28px 16px 40px}
   <p class="note">全国24,507の名字でレア度を判定し、そのうち読みがなのある2,137件がガチャに登場します（図鑑の対象）。</p></div>
  <div><h2>あなたの名字が出る確率</h2>
   <ul class="rule" id="rules"></ul>
-  <p class="note">300連目で、あなたの名字が必ず出ます（天井）。収録されていない名字は「幻」レアになります。旧字体（髙・﨑・邊・齋など）やひらがなでも探せます。</p>
+  <p class="note">天井はありません。出るかどうかは運しだいです。1回まわすごとに20ジュエル（NEWの名字なら+5）がたまり、9,999ジュエルで100連ボタンを開放できます（400〜450連くらい）。収録されていない名字は「幻」レアになります。旧字体（髙・﨑・邊・齋など）やひらがなでも探せます。</p>
   </div>
  <div class="src"><h2>データについて</h2>
   <p>順位と人数は、城岡啓二・村山忠重「日本の姓の人口順のデータ」（<a href="https://shizuoka.repo.nii.ac.jp/records/10691" target="_blank" rel="noopener">静岡大学学術リポジトリ</a>）をもとにしています。1997年の電話帳の登録件数を3.9倍した<b>ネタ用のざっくりデータ</b>で、正確な人数ではありません。</p>
@@ -223,7 +228,7 @@ section.info{padding:28px 16px 40px}
 <script>
 {
 const RK=["N","R","SR","SSR","UR","LR"],RATE=[55,25,12,5,2.4,.6],COL={N:"#8d949b",R:"#2f7de1",SR:"#8e44d6",SSR:"#e09a00",UR:"#ff3d6e",LR:"#ffb300",MB:"#ffd21f"};
-const OWN={N:50,R:100,SR:100,SSR:200,UR:200,LR:300,MB:300},CEIL=300,MUL=3.9;
+const OWN={N:200,R:300,SR:300,SSR:450,UR:450,LR:600,MB:600},MUL=3.9,COST=9999,JP=20,JN=5;
 const tierOf=k=>k<=100?"N":k<=500?"R":k<=2000?"SR":k<=8000?"SSR":"UR";
 const rc=c=>c>=10000?Math.round(c/1000)*1000:c>=1000?Math.round(c/100)*100:c>=100?Math.round(c/10)*10:c;
 let D=[],DS=new Set(),IDX=new Map(),POOL={},READY=false;
@@ -245,7 +250,8 @@ let S=load(KS),B=load(KB);if(!Array.isArray(B))B=[];
 const old=load("myojiGacha.v1");
 if(old){if(Array.isArray(old.seen))B=[...new Set([...B,...old.seen])];if(!S&&old.me&&old.me.n)S={me:old.me.n,disp:old.me.n,yomi:"",pulls:old.pulls|0,found:!!old.found,foundAt:old.foundAt|0};try{localStorage.removeItem("myojiGacha.v1")}catch(e){}}
 if(S&&typeof S.me!=="string")S=null;
-const save=()=>{try{S?localStorage.setItem(KS,JSON.stringify(S)):localStorage.removeItem(KS);localStorage.setItem(KB,JSON.stringify(B))}catch(e){}};
+const KJ="myojiGacha.jewel";let J=load(KJ);if(!J||typeof J.j!=="number")J={j:0,u:false};
+const save=()=>{try{localStorage.setItem(KJ,JSON.stringify(J));S?localStorage.setItem(KS,JSON.stringify(S)):localStorage.removeItem(KS);localStorage.setItem(KB,JSON.stringify(B))}catch(e){}};
 const me=()=>{const x=IDX.get(S.me);return x?{...x,disp:S.disp||x.n}:{n:S.me,disp:S.disp||S.me,y:S.yomi||"",r:"MB",k:null,c:null}};
 const man=c=>c>=1e6?Math.round(c/1e4)+"万":c>=1e4?Math.round(c/1e3)/10+"万":F(c);
 const ct=x=>x.c==null?"推定人数 不明":"推定 約"+man(x.c)+"人";
@@ -256,28 +262,30 @@ const card=(x,i)=>{const nm=x.me?x.disp:x.n,L=[...nm].length,fs=L>=5?Math.max(15
 const empty=t=>{$("res").innerHTML=`<div class="empty">${t}</div>`};
 $("rates").innerHTML=RK.map((r,i)=>`<div class="rate"><b style="color:${COL[r]}">${r}</b><div class="t"><i style="width:${RATE[i]/55*100}%;background:${COL[r]}"></i></div><span>${RATE[i]}%</span></div>`).join("");
 $("tiers").innerHTML=[["N","全国 1〜100位"],["R","101〜500位"],["SR","501〜2,000位"],["SSR","2,001〜8,000位"],["UR","8,001位〜（約150人以上）"],["LR","電話帳データに載らないほど珍しい名字"],["幻","どこにも収録されていない名字"]].map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join("");
-$("rules").innerHTML=[["N","1/50"],["R・SR","1/100"],["SSR・UR","1/200"],["LR・幻","1/300"]].map(a=>`<li><span>あなたの名字が ${a[0]}</span><b>1回ごとに ${a[1]}</b></li>`).join("");
+$("rules").innerHTML=[["N","1/200"],["R・SR","1/300"],["SSR・UR","1/450"],["LR・幻","1/600"]].map(a=>`<li><span>あなたの名字が ${a[0]}</span><b>1回ごとに ${a[1]}</b></li>`).join("");
 function ui(){
  const on=!!S;$("setup").hidden=on;$("play").hidden=!on;
  $("zk").textContent=`図鑑 ${F(B.filter(n=>DS.has(n)).length)} / ${F(D.length)}（ガチャに出る名字）`;
  if(!on)return;
  const M=me();$("who").textContent=M.disp;$("cnt").textContent=F(S.pulls);
- if(S.found){$("st").textContent=`連目（${S.foundAt}連目で引き当て済み！）`;$("bar").style.width="100%";$("sub").textContent=`あなたの名字は【${RN[M.r]}】でした。図鑑あつめを続けられます。`}
- else{$("st").textContent="連目";$("bar").style.width=Math.min(S.pulls/CEIL*100,100)+"%";$("sub").textContent=`天井（300連）まで あと${CEIL-S.pulls}連`}
+ $("st").textContent=S.found?`連目（${S.foundAt}連目で引き当て済み！）`:"連目";
+ $("jw").textContent=F(J.j);$("bar").style.width=(J.u?100:Math.min(J.j/COST*100,100))+"%";
+ $("sub").textContent=(S.found?`あなたの名字は【${RN[M.r]}】でした。`:"天井なし。出るまで運だめし！")+(J.u?"　100連 開放済み":`　100連開放まで あと${F(Math.max(COST-J.j,0))}ジュエル`);
+ btns()
 }
 function rnd(ex){let v=Math.random()*100,t=0,ri=0;for(;ri<RK.length-1;ri++){t+=RATE[ri];if(v<t)break}const pool=POOL[RK[ri]].filter(x=>x.n!==ex);return pool[Math.floor(Math.random()*pool.length)]}
 function pull(n){
  const M=me(),out=[],p0=prog();let hit=false;
  for(let i=0;i<n;i++){S.pulls++;let c;
-  if(!S.found&&(S.pulls>=CEIL||Math.random()<1/OWN[M.r])){c={...M,me:1};S.found=true;S.foundAt=S.pulls;hit=true}else c={...rnd(M.n)};
+  if(!S.found&&Math.random()<1/OWN[M.r]){c={...M,me:1};S.found=true;S.foundAt=S.pulls;hit=true}else c={...rnd(M.n)};
   if(out.some(o=>o.n===c.n))c.dup=1;else if(!B.includes(c.n)){c.isNew=1;if(c.r!=="MB")B.push(c.n)}else c.dup=1;
-  out.push(c);if(hit)break}
+  J.j+=JP+(c.isNew?JN:0);out.push(c);if(hit)break}
  save();const msgs=news(p0);
  out.sort((a,b)=>(b.me|0)-(a.me|0)||RK.indexOf(b.r)-RK.indexOf(a.r));
  if(out.length>1&&!out[0].me)out[0].top=1;
  const best=hit?"ME":out[0].r;
  $("knob").style.transform=`rotate(${(S.pulls*90)%3600}deg)`;
- fx(best,()=>{$("res").innerHTML=out.map(card).join("");ui();$("panel").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});toast(msgs);if(hit)win()});
+ fx(best,()=>{$("res").innerHTML=out.map((x,i)=>card(x,Math.min(i,20))).join("");ui();$("panel").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});toast(msgs);if(hit)win()});
 }
 const prog=()=>{const s=new Set(B);return{n:D.reduce((a,x)=>a+(s.has(x.n)?1:0),0),d:RK.filter(r=>POOL[r].length&&POOL[r].every(x=>s.has(x.n)))}};
 const MS=[10,50,100,300,500,1000,2000];
@@ -291,12 +299,12 @@ function fx(best,done){
  $("fxm").textContent=best==="ME"?"確定演出!!":best==="LR"?"虹色…!?":best==="UR"?"虹色!":best==="SSR"?"金色!":best==="SR"?"紫!":"…";
  const long=RM?500:best==="ME"?2400:rb?1800:1100;fxDone=done;
  fxT=[setTimeout(()=>{el.classList.add("open");if(best==="ME")$("fxm").textContent="あなたの名字が出た！"},long-450),setTimeout(end,long)];
- [$("p1"),$("p10")].forEach(b=>b.disabled=true);
+ [$("p1"),$("p10"),$("p100")].forEach(b=>b.disabled=true);
 }
-function end(){fxT.forEach(clearTimeout);fxT=[];$("fx").className="";[$("p1"),$("p10")].forEach(b=>b.disabled=false);if(fxDone){const d=fxDone;fxDone=null;d()}}
+function end(){fxT.forEach(clearTimeout);fxT=[];$("fx").className="";[$("p1"),$("p10")].forEach(b=>b.disabled=false);btns();if(fxDone){const d=fxDone;fxDone=null;d()}}
 $("fx").addEventListener("click",end);
 const SITE=(()=>{const u=document.querySelector('meta[property="og:url"]').content;return /^https?:/.test(u)?u:""})();
-function tweet(){const M=me();return `【名字ガチャ】\n${RN[M.r]}「${M.disp}」を${S.foundAt}連目で引き当てた！${S.foundAt>=CEIL?"（天井）":""}\nあなたの名字は何連で出る？\n#名字ガチャ${SITE?"\n"+SITE:""}`}
+function tweet(){const M=me();return `【名字ガチャ】\n${RN[M.r]}「${M.disp}」を${S.foundAt}連目で引き当てた！\nあなたの名字は何連で出る？\n#名字ガチャ${SITE?"\n"+SITE:""}`}
 let shotFile=null;
 $("shr").addEventListener("click",async()=>{try{await navigator.share({files:[shotFile],text:tweet()})}catch(e){if(e&&e.name!=="AbortError")$("shr").hidden=true}});
 async function shot(){
@@ -316,7 +324,7 @@ async function shot(){
 }
 async function win(){
  const M=me();$("wt").textContent=M.r==="MB"?"あなたの名字は「幻」でした！":`あなたの名字は【${RN[M.r]}】でした！`;
- $("wsub").textContent=`${S.foundAt}連目で引き当てた！${S.foundAt>=CEIL?"（天井到達）":""}　${rk(M)}`;
+ $("wsub").textContent=`${S.foundAt}連目で引き当てた！　${rk(M)}`;
  $("wcard").innerHTML=card({...M,me:1},0);
  $("xpost").href="https://x.com/intent/tweet?text="+encodeURIComponent(tweet());
  $("win").className="on";$("shr").hidden=true;$("wimg").removeAttribute("src");const url=await shot();$("wimg").src=url;
@@ -338,6 +346,8 @@ $("cno").addEventListener("click",()=>{$("cfm").hidden=true});
 $("cyes").addEventListener("click",()=>{S=null;save();$("cfm").hidden=true;$("nm").value="";empty("名字を入力して、ガチャをまわそう。");ui();$("nm").focus()});
 $("p1").addEventListener("click",()=>pull(1));
 $("p10").addEventListener("click",()=>pull(10));
+function btns(){const b=$("p100");if(J.u){b.disabled=false;b.firstChild.textContent="100連";$("p100s").textContent="100回まわす"}else{b.disabled=J.j<COST;b.firstChild.textContent="100連を開放";$("p100s").textContent=`ジュエル ${F(COST)} で開放（いま ${F(J.j)}）`}}
+$("p100").addEventListener("click",()=>{if(J.u)return pull(100);if(J.j<COST)return;J.j-=COST;J.u=true;save();ui();toast(["100連 開放！"])});
 function book(){
  const got=new Set(B);let all=0,sum=0;
  $("bl").innerHTML=[...RK].reverse().map(r=>{const P=POOL[r],H=P.filter(x=>got.has(x.n));all+=P.length;sum+=H.length;const rest=P.length-H.length,sil=Math.min(rest,40);
