@@ -14,6 +14,7 @@
 <meta name="twitter:title" content="名字ガチャ｜あなたの名字、何連で出る？">
 <meta name="twitter:description" content="自分の名字が出るまでガチャをまわそう。珍しい名字ほどレア。">
 <meta name="twitter:image" content="https://legendmanbou.github.io/myoji-gacha/ogp.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23d0142c'/%3E%3Cpath d='M2 16a14 14 0 0 0 28 0z' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%231d0a0e' stroke-width='2.5'/%3E%3Cpath d='M2 16h28' stroke='%231d0a0e' stroke-width='2.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +112,9 @@ section.info{padding:28px 16px 40px}
 .chip{display:inline-flex;flex-direction:column;align-items:center;border:2px solid var(--line);border-radius:10px;padding:4px 10px;min-width:56px}
 .chip b{font-family:"Dela Gothic One";font-weight:400;font-size:18px}.chip small{font-size:11px;color:var(--mute)}
 .chip.no{color:var(--mute);background:var(--line);font:400 18px "Dela Gothic One";justify-content:center;min-height:52px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:65;display:grid;gap:8px;justify-items:center;pointer-events:none}
+.tst{background:var(--yel);color:#1d0a0e;font:400 18px "Dela Gothic One";padding:10px 20px;border-radius:14px;box-shadow:0 6px 0 #b38f00;white-space:nowrap;animation:pop .35s both;animation-delay:calc(var(--i)*150ms)}
+.cmp{background:var(--yel);color:#1d0a0e;font-size:13px;padding:2px 10px;border-radius:10px}
 .more{align-self:center;color:var(--mute);font-size:13px;font-weight:700}
 #fx{position:fixed;inset:0;z-index:50;display:none;place-items:center;background:#0d0306;color:#fff;cursor:pointer;overflow:hidden}
 #fx.on{display:grid}
@@ -190,7 +194,8 @@ section.info{padding:28px 16px 40px}
 </div></div>
 <section class="info"><div class="w cols">
  <div><h2>排出率</h2><div id="rates"></div>
-  <ul class="rule" id="tiers"></ul></div>
+  <ul class="rule" id="tiers"></ul>
+  <p class="note">全国24,507の名字でレア度を判定し、そのうち読みがなのある2,137件がガチャに登場します（図鑑の対象）。</p></div>
  <div><h2>あなたの名字が出る確率</h2>
   <ul class="rule" id="rules"></ul>
   <p class="note">300連目で、あなたの名字が必ず出ます（天井）。収録されていない名字は「幻」レアになります。旧字体（髙・﨑・邊・齋など）やひらがなでも探せます。</p>
@@ -214,6 +219,7 @@ section.info{padding:28px 16px 40px}
  <p class="hint" style="margin:0">画像を長押し（右クリック）で保存できます。</p>
  <div class="acts"><button class="btn xbtn full" id="shr" type="button" hidden>画像付きでシェア</button><a class="btn xbtn" id="xpost" href="#" target="_blank" rel="noopener">Xでポスト</a><button class="cbtn" id="cp" type="button">文章をコピー</button><button class="ghost full" id="wc" type="button">閉じて、図鑑あつめを続ける</button></div>
 </div></div>
+<div id="toast" aria-live="polite"></div>
 <script>
 {
 const RK=["N","R","SR","SSR","UR","LR"],RATE=[55,25,12,5,2.4,.6],COL={N:"#8d949b",R:"#2f7de1",SR:"#8e44d6",SSR:"#e09a00",UR:"#ff3d6e",LR:"#ffb300",MB:"#ffd21f"};
@@ -241,7 +247,8 @@ if(old){if(Array.isArray(old.seen))B=[...new Set([...B,...old.seen])];if(!S&&old
 if(S&&typeof S.me!=="string")S=null;
 const save=()=>{try{S?localStorage.setItem(KS,JSON.stringify(S)):localStorage.removeItem(KS);localStorage.setItem(KB,JSON.stringify(B))}catch(e){}};
 const me=()=>{const x=IDX.get(S.me);return x?{...x,disp:S.disp||x.n}:{n:S.me,disp:S.disp||S.me,y:S.yomi||"",r:"MB",k:null,c:null}};
-const ct=x=>x.c==null?"推定人数 不明":"推定 約"+F(x.c)+"人";
+const man=c=>c>=1e6?Math.round(c/1e4)+"万":c>=1e4?Math.round(c/1e3)/10+"万":F(c);
+const ct=x=>x.c==null?"推定人数 不明":"推定 約"+man(x.c)+"人";
 const rk=x=>x.k?"全国 "+F(x.k)+"位":x.r==="LR"?"電話帳データに載らない":"収録外";
 const card=(x,i)=>{const nm=x.me?x.disp:x.n,L=[...nm].length,fs=L>=5?Math.max(15,Math.floor(96/L)):L===4?22:28;
  const cls=["card",x.r,x.me?"me":"",x.top?"top":"",x.dup?"dup":"",L>=5?"long":""].join(" ");
@@ -252,7 +259,7 @@ $("tiers").innerHTML=[["N","全国 1〜100位"],["R","101〜500位"],["SR","501�
 $("rules").innerHTML=[["N","1/50"],["R・SR","1/100"],["SSR・UR","1/200"],["LR・幻","1/300"]].map(a=>`<li><span>あなたの名字が ${a[0]}</span><b>1回ごとに ${a[1]}</b></li>`).join("");
 function ui(){
  const on=!!S;$("setup").hidden=on;$("play").hidden=!on;
- $("zk").textContent=`図鑑 ${F(B.filter(n=>DS.has(n)).length)} / ${F(D.length)}`;
+ $("zk").textContent=`図鑑 ${F(B.filter(n=>DS.has(n)).length)} / ${F(D.length)}（ガチャに出る名字）`;
  if(!on)return;
  const M=me();$("who").textContent=M.disp;$("cnt").textContent=F(S.pulls);
  if(S.found){$("st").textContent=`連目（${S.foundAt}連目で引き当て済み！）`;$("bar").style.width="100%";$("sub").textContent=`あなたの名字は【${RN[M.r]}】でした。図鑑あつめを続けられます。`}
@@ -260,18 +267,22 @@ function ui(){
 }
 function rnd(ex){let v=Math.random()*100,t=0,ri=0;for(;ri<RK.length-1;ri++){t+=RATE[ri];if(v<t)break}const pool=POOL[RK[ri]].filter(x=>x.n!==ex);return pool[Math.floor(Math.random()*pool.length)]}
 function pull(n){
- const M=me(),out=[];let hit=false;
+ const M=me(),out=[],p0=prog();let hit=false;
  for(let i=0;i<n;i++){S.pulls++;let c;
   if(!S.found&&(S.pulls>=CEIL||Math.random()<1/OWN[M.r])){c={...M,me:1};S.found=true;S.foundAt=S.pulls;hit=true}else c={...rnd(M.n)};
   if(out.some(o=>o.n===c.n))c.dup=1;else if(!B.includes(c.n)){c.isNew=1;if(c.r!=="MB")B.push(c.n)}else c.dup=1;
   out.push(c);if(hit)break}
- save();
+ save();const msgs=news(p0);
  out.sort((a,b)=>(b.me|0)-(a.me|0)||RK.indexOf(b.r)-RK.indexOf(a.r));
  if(out.length>1&&!out[0].me)out[0].top=1;
  const best=hit?"ME":out[0].r;
  $("knob").style.transform=`rotate(${(S.pulls*90)%3600}deg)`;
- fx(best,()=>{$("res").innerHTML=out.map(card).join("");ui();$("panel").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});if(hit)win()});
+ fx(best,()=>{$("res").innerHTML=out.map(card).join("");ui();$("panel").scrollIntoView({behavior:RM?"auto":"smooth",block:"start"});toast(msgs);if(hit)win()});
 }
+const prog=()=>{const s=new Set(B);return{n:D.reduce((a,x)=>a+(s.has(x.n)?1:0),0),d:RK.filter(r=>POOL[r].length&&POOL[r].every(x=>s.has(x.n)))}};
+const MS=[10,50,100,300,500,1000,2000];
+function news(p){const q=prog(),m=[];q.d.filter(r=>!p.d.includes(r)).forEach(r=>m.push(`${r} コンプリート！`));MS.filter(v=>p.n<v&&q.n>=v).forEach(v=>m.push(`図鑑 ${F(v)}件 達成！`));if(q.n===D.length&&p.n<D.length)m.push("全名字コンプリート！！");return m}
+function toast(m){if(!m.length)return;$("toast").innerHTML=m.map((t,i)=>`<div class="tst" style="--i:${i}">${E(t)}</div>`).join("");clearTimeout(toast.t);toast.t=setTimeout(()=>{$("toast").innerHTML=""},4000)}
 let fxT=[],fxDone=null;
 function fx(best,done){
  const el=$("fx"),g={N:"#888",R:"#2f7de1",SR:"#a35cff",SSR:"#ffb300",UR:"#ff3d6e",LR:"#ffb300",ME:"#ffd21f"}[best];
@@ -298,7 +309,7 @@ async function shot(){
  const dk=M.r==="MB"||M.r==="LR";g.fillStyle=dk?"#1d0a0e":COL[M.r];rr(100,150,200,72,16);
  g.fillStyle=dk?"#ffd21f":"#fff";g.font='44px "Dela Gothic One"';g.textAlign="center";g.fillText(RN[M.r],200,188);
  const L=[...M.disp].length,fs=Math.min(150,900/L);g.fillStyle="#1d0a0e";g.font=`${fs}px "Dela Gothic One"`;g.textAlign="left";g.fillText(M.disp,100,320);
- g.font='bold 32px "Zen Kaku Gothic New",sans-serif';g.fillStyle="#5e4d50";g.fillText((M.y||"？？？")+"　"+(M.c==null?"収録外の幻の名字":"推定 約"+F(M.c)+"人"),104,420);
+ g.font='bold 32px "Zen Kaku Gothic New",sans-serif';g.fillStyle="#5e4d50";g.fillText((M.y||"？？？")+"　"+(M.c==null?"収録外の幻の名字":"推定 約"+man(M.c)+"人"),104,420);
  g.font='56px "Dela Gothic One"';g.fillStyle="#d0142c";g.fillText(`${S.foundAt}連目で引き当てた！`,100,494);
  g.font='bold 30px "Zen Kaku Gothic New",sans-serif';g.fillStyle="#fff";g.textAlign="right";g.fillText("#名字ガチャ",1140,592);
  return cv.toDataURL("image/png");
@@ -318,11 +329,10 @@ $("f").addEventListener("submit",e=>{e.preventDefault();$("err").textContent="";
  const raw=clean($("nm").value),n=norm($("nm").value);if(!n){$("err").textContent="名字を入力してください";return}
  if(!VALID.test(n)){$("err").textContent="漢字・ひらがな・カタカナで入力してください";return}
  if(KANA.test(n)){const h=hira(n),cs=D.filter(x=>x.y===h);
-  if(cs.length===1)return begin(cs[0].n,cs[0].n);
-  if(cs.length>1){$("cands").innerHTML=`<p>「${E(h)}」はどの名字ですか？</p>`+cs.map(x=>`<button type="button" class="cand" data-n="${E(x.n)}">${E(x.n)}</button>`).join("")+'<button type="button" class="cand o" data-n="">どれでもない</button>';return}
-  return begin(h,h,h)}
+  if(!cs.length)return begin(h,raw,h);
+  $("cands").innerHTML=`<p>「${E(raw)}」はどの名字ですか？</p>`+cs.map(x=>`<button type="button" class="cand" data-n="${E(x.n)}">${E(x.n)}</button>`).join("")+`<button type="button" class="cand o" data-n="" data-k="${E(h)}" data-d="${E(raw)}">どれでもない（「${E(raw)}」で遊ぶ）</button>`;return}
  begin(n,raw)});
-$("cands").addEventListener("click",e=>{const b=e.target.closest(".cand");if(!b)return;if(b.dataset.n)begin(b.dataset.n,b.dataset.n);else{$("cands").innerHTML="";$("err").textContent="漢字で入力してみてください";$("nm").focus()}});
+$("cands").addEventListener("click",e=>{const b=e.target.closest(".cand");if(!b)return;if(b.dataset.n)begin(b.dataset.n,b.dataset.n);else begin(b.dataset.k,b.dataset.d,b.dataset.k)});
 $("chg").addEventListener("click",()=>{$("cfm").hidden=false;$("cyes").focus()});
 $("cno").addEventListener("click",()=>{$("cfm").hidden=true});
 $("cyes").addEventListener("click",()=>{S=null;save();$("cfm").hidden=true;$("nm").value="";empty("名字を入力して、ガチャをまわそう。");ui();$("nm").focus()});
@@ -331,7 +341,7 @@ $("p10").addEventListener("click",()=>pull(10));
 function book(){
  const got=new Set(B);let all=0,sum=0;
  $("bl").innerHTML=[...RK].reverse().map(r=>{const P=POOL[r],H=P.filter(x=>got.has(x.n));all+=P.length;sum+=H.length;const rest=P.length-H.length,sil=Math.min(rest,40);
-  return `<details${H.length&&r!=="N"&&r!=="R"&&r!=="SR"?" open":""}><summary><b class="rb2" style="background:${COL[r]}">${r}</b><span>${F(H.length)} / ${F(P.length)}</span></summary><div class="chips">${H.sort((a,b)=>(a.k||1e9)-(b.k||1e9)).map(x=>`<span class="chip"><b>${E(x.n)}</b><small>${E(x.y)}</small></span>`).join("")}${"<span class=\"chip no\">？</span>".repeat(sil)}${rest>sil?`<span class="more">ほか未収集 ${F(rest-sil)}件</span>`:""}</div></details>`}).join("");
+  return `<details${H.length&&r!=="N"&&r!=="R"&&r!=="SR"?" open":""}><summary><b class="rb2" style="background:${COL[r]}">${r}</b><span>${F(H.length)} / ${F(P.length)}</span>${P.length&&H.length===P.length?'<b class="cmp">コンプリート！</b>':""}</summary><div class="chips">${H.sort((a,b)=>(a.k||1e9)-(b.k||1e9)).map(x=>`<span class="chip"><b>${E(x.n)}</b><small>${E(x.y)}</small></span>`).join("")}${"<span class=\"chip no\">？</span>".repeat(sil)}${rest>sil?`<span class="more">ほか未収集 ${F(rest-sil)}件</span>`:""}</div></details>`}).join("");
  $("bsum").textContent=`集めた名字 ${F(sum)} / ${F(all)}`;$("book").className="on";$("bc").focus()}
 $("bo").addEventListener("click",book);
 $("bc").addEventListener("click",()=>{$("book").className=""});
