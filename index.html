@@ -41,7 +41,13 @@ button:focus-visible,.btn:focus-visible,input:focus-visible{outline:3px solid va
 .pull:active{transform:translateY(3px);box-shadow:0 2px 0 #b38f00}
 .pull small{font-family:"Zen Kaku Gothic New";font-size:12px;font-weight:700;display:block}
 button:disabled{opacity:.45;cursor:default}
-.p100{grid-column:1/-1;background:#7fe3ff;box-shadow:0 5px 0 #2a9bbf}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--red);box-shadow:0 -6px 18px rgba(0,0,0,.35);padding:10px 12px}
+#dock[hidden]{display:none}
+.dk{max-width:760px;margin:0 auto;display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:8px;align-items:center}
+.dk .pull{font-size:18px;min-height:56px;padding:6px 6px}
+.mini{color:#fff;text-align:center;line-height:1.1;padding:0 4px}.mini b{display:block;font:400 22px "Dela Gothic One"}.mini span{font-size:11px;font-weight:700}
+body.playing{padding-bottom:92px}body.playing #toast{bottom:100px}
+.p100{background:#7fe3ff;box-shadow:0 5px 0 #2a9bbf}
 .p100:active{box-shadow:0 2px 0 #2a9bbf}
 .jw{display:flex;align-items:center;gap:6px;margin-top:10px;font-weight:700}.jw svg{width:22px;height:22px}.jw b{font-family:"Dela Gothic One";font-weight:400;font-size:22px}
 .ghost{background:transparent;color:inherit;border:2px solid currentColor;min-height:44px}
@@ -184,11 +190,6 @@ section.info{padding:28px 16px 40px}
     <div class="bar"><i id="bar"></i></div>
     <div class="sub" id="sub"></div>
    </div>
-   <div class="btns" style="margin-top:14px">
-    <button class="pull" id="p1" type="button">単発<small>1回まわす</small></button>
-    <button class="pull" id="p10" type="button">10連<small>10回まわす</small></button>
-    <button class="pull p100" id="p100" type="button">100連<small id="p100s">ジュエル9,999で開放</small></button>
-   </div>
   </div>
  </div>
  <div class="panel" id="panel">
@@ -223,6 +224,11 @@ section.info{padding:28px 16px 40px}
  <img id="wimg" alt="シェア用の結果画像">
  <p class="hint" style="margin:0">画像を長押し（右クリック）で保存できます。</p>
  <div class="acts"><button class="btn xbtn full" id="shr" type="button" hidden>画像付きでシェア</button><a class="btn xbtn" id="xpost" href="#" target="_blank" rel="noopener">Xでポスト</a><button class="cbtn" id="cp" type="button">文章をコピー</button><button class="ghost full" id="wc" type="button">閉じて、図鑑あつめを続ける</button></div>
+</div></div>
+<div id="dock" hidden><div class="dk"><div class="mini"><b id="dc">0</b><span>連目</span></div>
+ <button class="pull" id="p1" type="button">単発<small>1回</small></button>
+ <button class="pull" id="p10" type="button">10連<small>10回</small></button>
+ <button class="pull p100" id="p100" type="button">100連<small id="p100s"></small></button>
 </div></div>
 <div id="toast" aria-live="polite"></div>
 <script>
@@ -264,10 +270,10 @@ $("rates").innerHTML=RK.map((r,i)=>`<div class="rate"><b style="color:${COL[r]}"
 $("tiers").innerHTML=[["N","全国 1〜100位"],["R","101〜500位"],["SR","501〜2,000位"],["SSR","2,001〜8,000位"],["UR","8,001位〜（約150人以上）"],["LR","電話帳データに載らないほど珍しい名字"],["幻","どこにも収録されていない名字"]].map(a=>`<li><b>${a[0]}</b><span>${a[1]}</span></li>`).join("");
 $("rules").innerHTML=[["N","1/200"],["R・SR","1/300"],["SSR・UR","1/450"],["LR・幻","1/600"]].map(a=>`<li><span>あなたの名字が ${a[0]}</span><b>1回ごとに ${a[1]}</b></li>`).join("");
 function ui(){
- const on=!!S;$("setup").hidden=on;$("play").hidden=!on;
+ const on=!!S;$("setup").hidden=on;$("play").hidden=!on;$("dock").hidden=!on;document.body.classList.toggle("playing",on);
  $("zk").textContent=`図鑑 ${F(B.filter(n=>DS.has(n)).length)} / ${F(D.length)}（ガチャに出る名字）`;
  if(!on)return;
- const M=me();$("who").textContent=M.disp;$("cnt").textContent=F(S.pulls);
+ const M=me();$("who").textContent=M.disp;$("cnt").textContent=F(S.pulls);$("dc").textContent=F(S.pulls);
  $("st").textContent=S.found?`連目（${S.foundAt}連目で引き当て済み！）`:"連目";
  $("jw").textContent=F(J.j);$("bar").style.width=(J.u?100:Math.min(J.j/COST*100,100))+"%";
  $("sub").textContent=(S.found?`あなたの名字は【${RN[M.r]}】でした。`:"天井なし。出るまで運だめし！")+(J.u?"　100連 開放済み":`　100連開放まで あと${F(Math.max(COST-J.j,0))}ジュエル`);
@@ -346,7 +352,7 @@ $("cno").addEventListener("click",()=>{$("cfm").hidden=true});
 $("cyes").addEventListener("click",()=>{S=null;save();$("cfm").hidden=true;$("nm").value="";empty("名字を入力して、ガチャをまわそう。");ui();$("nm").focus()});
 $("p1").addEventListener("click",()=>pull(1));
 $("p10").addEventListener("click",()=>pull(10));
-function btns(){const b=$("p100");if(J.u){b.disabled=false;b.firstChild.textContent="100連";$("p100s").textContent="100回まわす"}else{b.disabled=J.j<COST;b.firstChild.textContent="100連を開放";$("p100s").textContent=`ジュエル ${F(COST)} で開放（いま ${F(J.j)}）`}}
+function btns(){const b=$("p100");b.firstChild.textContent="100連";if(J.u){b.disabled=false;$("p100s").textContent="100回";b.title=""}else{b.disabled=J.j<COST;$("p100s").textContent=J.j>=COST?"開放する":`あと${F(COST-J.j)}`;b.title=`ジュエル${F(COST)}で開放`}}
 $("p100").addEventListener("click",()=>{if(J.u)return pull(100);if(J.j<COST)return;J.j-=COST;J.u=true;save();ui();toast(["100連 開放！"])});
 function book(){
  const got=new Set(B);let all=0,sum=0;
