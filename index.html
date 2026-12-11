@@ -201,14 +201,14 @@ section.info{padding:28px 16px 40px}
 <section class="info"><div class="w cols">
  <div><h2>排出率</h2><div id="rates"></div>
   <ul class="rule" id="tiers"></ul>
-  <p class="note">全国24,507の名字でレア度を判定し、そのうち読みがなのある2,137件がガチャに登場します（図鑑の対象）。</p></div>
+  <p class="note">全国24,507の名字でレア度を判定し、そのうち読みがなのある<span id="dn">約5,600</span>件がガチャに登場します（図鑑の対象）。</p></div>
  <div><h2>あなたの名字が出る確率</h2>
   <ul class="rule" id="rules"></ul>
   <p class="note">天井はありません。出るかどうかは運しだいです。1回まわすごとに20ジュエル（NEWの名字なら+5）がたまり、9,999ジュエルで100連ボタンを開放できます（400〜450連くらい）。収録されていない名字は「幻」レアになります。旧字体（髙・﨑・邊・齋など）やひらがなでも探せます。</p>
   </div>
  <div class="src"><h2>データについて</h2>
   <p>順位と人数は、城岡啓二・村山忠重「日本の姓の人口順のデータ」（<a href="https://shizuoka.repo.nii.ac.jp/records/10691" target="_blank" rel="noopener">静岡大学学術リポジトリ</a>）をもとにしています。1997年の電話帳の登録件数を3.9倍した<b>ネタ用のざっくりデータ</b>で、正確な人数ではありません。</p>
-  <p>読みがなは <a href="https://github.com/shuheilocale/japanese-personal-name-dataset" target="_blank" rel="noopener">japanese-personal-name-dataset</a>（MIT License）の読みと、独自に補った読みを使っています。</p>
+  <p>読みがなは <a href="https://github.com/shuheilocale/japanese-personal-name-dataset" target="_blank" rel="noopener">japanese-personal-name-dataset</a>（MIT License）の読み、<a href="https://www.wikidata.org/" target="_blank" rel="noopener">Wikidata</a>（CC0）の読み、独自に補った読みを使っています。読みが複数ある名字は、そのうち1つを載せています。</p>
   <details><summary>MIT License（japanese-personal-name-dataset）</summary><p class="small">Copyright (c) 2022 shuheilocale<br>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p></details>
  </div>
 </div></section>
@@ -241,7 +241,7 @@ let D=[],DS=new Set(),IDX=new Map(),POOL={},READY=false;
 function build(j){
  j.n.split(",").forEach((n,i)=>{const e={n,y:j.y[n]||"",k:i+1,r:tierOf(i+1),c:rc(j.c[i]*MUL)};IDX.set(n,e);if(e.y)D.push(e)});
  j.lr.forEach(([n,y,c])=>{const e={n,y,k:null,r:"LR",c};IDX.set(n,e);D.push(e)});
- D.forEach(x=>DS.add(x.n));RK.forEach(r=>POOL[r]=D.filter(x=>x.r===r));READY=true}
+ D.forEach(x=>DS.add(x.n));{const e=document.getElementById("dn");if(e)e.textContent=D.length.toLocaleString("ja-JP")}RK.forEach(r=>POOL[r]=D.filter(x=>x.r===r));READY=true}
 const $=id=>document.getElementById(id),E=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),F=n=>n.toLocaleString("ja-JP");
 const RN={N:"N",R:"R",SR:"SR",SSR:"SSR",UR:"UR",LR:"LR",MB:"幻"};
 const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
