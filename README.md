@@ -12,6 +12,8 @@
 - 読みがな：[japanese-personal-name-dataset](https://github.com/shuheilocale/japanese-personal-name-dataset)（MIT License, Copyright (c) 2022 shuheilocale）の読み、Wikidata（CC0）の読み、JMnedict の読み、独自に補った読み。読みが複数ある名字は1つを自動で選んでいます。
 - JMnedict：This project uses the JMnedict dictionary files. These files are the property of the [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), and are used in conformance with the Group's [licence](https://www.edrdg.org/edrdg/licence.html) (CC BY-SA 4.0).
 
+- 作品キャラの名字：日本語版ウィキペディアで表記と読みを確認したものだけを収録。作品名・キャラクター名は各権利者のものです。
+
 ## ライセンス
 
 - `data.json`（名字データ）は JMnedict を含むため、[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) で提供します。
